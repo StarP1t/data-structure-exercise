@@ -122,13 +122,11 @@ void MST_Prim_MGraph(const MGraph* G, const VexType start)
 
     // 初始化辅助数组
     for (int i = 0; i < G->vexnum; i++) 
-    {
         if (i != k)
         {
             closedge[i].adjvex = start;
             closedge[i].lowcost = (G->arcs[k][i] == 0) ? INFINITY : G->arcs[k][i];
         }
-    }
     closedge[k].lowcost = 0;
 
     for (int i = 1; i < G->vexnum; i++) // 循环直到所有点都加入集合
@@ -136,27 +134,131 @@ void MST_Prim_MGraph(const MGraph* G, const VexType start)
         int mincost = INFINITY;
         
         for (int j = 0; j < G->vexnum; j++) // 寻找当前辅助数组权最小边
-        {
             if (closedge[j].lowcost < mincost && closedge[j].lowcost != 0)
             {
                 mincost = closedge[j].lowcost;
                 k = j;
             }
-        }
 
         printf("(%c, %c)\n", closedge[k].adjvex, G->Vexs[k]);
         closedge[k].lowcost = 0;
 
         // 更新辅助数组
         for (int j = 0; j < G->vexnum; j++)
-        {
             if (G->arcs[k][j] < closedge[j].lowcost && G->arcs[k][j] != 0)
             {
                 closedge[j].adjvex = G->Vexs[k];
                 closedge[j].lowcost = G->arcs[k][j];
             }
+    }
+}
+
+/*
+函数名称：find_shortest_path_DIJ_MG
+输入：const MGraph* G, const VexType start, int** pathM, int* shortest
+说明：Dijkstra算法寻找数组表图给定点到各点的最短路径
+*/
+void find_shortest_path_DIJ_MG(const MGraph* G, const VexType start, int** pathM, int* shortest)
+{
+    // #define INFINITY 2147483647
+
+    int src = locate_vex_MG(G, start);
+    if (src == -1)
+    {
+        printf("错误起点！\n");
+        return;
+    }
+    
+    int* final = (int*)calloc(G->vexnum, sizeof(int));
+    if (final == NULL)
+    {
+        printf("内存分配失败！\n");
+        return -1;
+    }
+
+    // 初始化
+    for (int v = 0; v < G->vexnum; v++)
+    {
+        final[v] = 0;
+
+        if (G->arcs[src][v] == 0 && v != src)
+            shortest[v] = INFINITY;
+        else 
+            shortest[v] = G->arcs[src][v];
+
+        for (int w = 0; w < G->vexnum; w++)
+            pathM[v][w] = 0;
+        
+        if (shortest[v] < INFINITY)
+        {
+            pathM[v][src] = 1;
+            pathM[v][v] = 1;
         }
     }
+    shortest[src] = 0;
+    final[src] = 1;
+    pathM[src][src] = 1;
+
+    for (int i = 1; i < G->vexnum; i++) // 遍历剩余n-1个顶点
+    {
+        int min = INFINITY, minvex;
+
+        for (int j = 0; j < G->vexnum; j++)
+            if (!final[j] && shortest[j] < min)
+            {
+                minvex = j;
+                min = shortest[j];
+            }
+        final[minvex] = 1;
+
+        for (int k = 0; k < G->vexnum; k++)
+            if (!final[k] && (min + G->arcs[minvex][k] < shortest[k]))
+            {
+                shortest[k] = min + G->arcs[minvex][k];
+
+                for (int j = 0; j < G->vexnum; j++)
+                    pathM[k][j] = pathM[minvex][j];
+                    
+                pathM[k][k] = 1;
+            }
+    }
+
+    free(final);
+}
+
+/*
+函数名称：find_shortest_path_Floyd_MG
+输入：const MGraph* G, int*** pathM, int** shortest
+说明：Floyd算法寻找数组表图给定点到各点的最短路径
+*/
+void find_shortest_path_Floyd_MG(const MGraph* G, int*** pathM, int** shortest)
+{
+    // 初始化
+    for (int v = 0; v < G->vexnum; v++)
+        for (int w = 0; w < G->vexnum; w++)
+        {
+            if (G->arcs[v][w] == 0 && v != w)
+                shortest[v][w] = INFINITY;
+            else
+                shortest[v][w] = G->arcs[v][w];
+
+            for (int u = 0; u < G->vexnum; u++)
+                pathM[v][w][u] = 0;
+            
+            if (shortest[v][w] != 0 && shortest[v][w] < INFINITY) // v->w有直接路径
+                pathM[v][w][v] = pathM[v][w][w] = 1;
+        }
+
+    for (int u = 0; u < G->vexnum; u++)
+        for (int v = 0; v < G->vexnum; v++)
+            for (int w = 0; w < G->vexnum; w++)
+                if (shortest[v][u] < shortest[v][w] - shortest[u][w]) // 避免inf+溢出
+                {
+                    shortest[v][w] = shortest[v][u] + shortest[u][w];
+
+                    for (int i = 0; i < G->vexnum; i++)
+                        pathM[v][w][i] = pathM[v][u][i] || pathM[u][w][i];
+                }
 }
 
 int main()
@@ -167,5 +269,6 @@ int main()
     print_MGraph(g);
     MST_Prim_MGraph(g, 'a');
 
+    free(g);
     return 0;
 }
