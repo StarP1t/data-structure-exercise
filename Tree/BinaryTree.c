@@ -1,18 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #define MAX_SIZE 100
-typedef char ElemType;
-typedef TreeNode* ElemType_s;
 
-// 链式二叉树
-typedef struct TreeNode
-{
-    ElemType data;
-    TreeNode* lchild;
-    TreeNode* rchild;
-} TreeNode, *BTree;
+/*****************************
+    前置栈定义
+*****************************/
 
 // 栈
+typedef TreeNode* ElemType_s;
 typedef struct
 {
     ElemType_s* data;
@@ -96,7 +91,7 @@ int pop(Stack* s, ElemType_s *e)
 输出: ElemType e
 说明: 将栈顶元素返回，若栈空提示并输出NULL
 */
-ElemType get_top(Stack* s)
+ElemType_s get_top(Stack* s)
 {
     if (s->top == -1)
     {
@@ -105,6 +100,19 @@ ElemType get_top(Stack* s)
     }
     return s->data[s->top];
 }
+
+/*****************************
+    普通链式二叉树
+*****************************/
+
+// 链式二叉树
+typedef int ElemType;
+typedef struct TreeNode
+{
+    ElemType data;
+    TreeNode* lchild;
+    TreeNode* rchild;
+} TreeNode, *BTree;
 
 /*
 函数名称: init_tree
@@ -377,4 +385,182 @@ int size_tree(BTree t)
         return 1 + size_tree(t->lchild) + size_tree(t->rchild);
     else
         return 0;
+}
+
+/*****************************
+    排序二叉树
+*****************************/
+
+/*
+函数名称: insert_node_BST
+输入: BTree T, BTree S
+说明: 排序二叉树中插入节点
+*/
+void insert_node_BST(BTree T, BTree S)
+{
+    if (S == NULL)
+        return;
+
+    if (T == NULL)
+        T = S;
+    else
+    {
+        BTree p = T, q = NULL;
+        while (p)
+        {
+            q = p;
+            if (S->data < p->data)
+                p = p->lchild;
+            else
+                p = p->rchild;
+        }
+
+        if (S->data < q->data)
+            q->lchild = S;
+        else
+            q->rchild = S;
+    }
+}
+
+/*
+函数名称: create_BST
+输入: BTree root
+说明: 按照输入(int)构建排序二叉树，输入0结束
+*/
+void create_BST(BTree root)
+{
+    if (root != NULL)
+    {
+        free_tree(root);
+        root = NULL;
+    }
+
+    int data;
+    while (scanf("%d", &data), data != 0)
+    {
+        BTree S = init_tree();
+        S->data = data;
+        insert_node_BST(root, S);
+    }
+}
+
+/*
+函数名称: search_BST
+输入: BTree T, ElemType key, int is_insert
+输出: int (status) 0/1
+说明: 查找对应值，可选未找到则插入
+*/
+int search_BST(BTree T, ElemType key, int is_insert)
+{
+    BTree p = T, q = NULL;
+
+    while (p)
+    {
+        if (p->data == key)
+            return 1;
+
+        q = p;
+        if (p->data > key)
+            p = p->lchild;
+        else
+            p = p->rchild;
+    }
+
+    if (is_insert)
+    {
+        BTree S = init_tree();
+        S->data = key;
+        
+        if (q->data > key)
+            q->lchild = S;
+        else
+            q->rchild = S;
+    }
+
+    return 0;
+}
+
+/*
+函数名称: delete_node_BST
+输入: BTree T, ElemType key
+输出: int (status) 0/1
+说明: 删除对应值节点
+*/
+int delete_node_BST(BTree T, ElemType key)
+{
+    if (T == NULL)
+        return 0;
+    
+    // 查找节点
+    BTree p = T, q = NULL;
+    int founded = 0;
+
+    while (p)
+    {
+        if (p->data == key)
+        {
+            founded = 1;
+            break;
+        }
+
+        q = p;
+        if (p->data > key)
+            p = p->lchild;
+        else
+            p = p->rchild;
+    }
+
+    if (!founded)
+        return 0;
+
+    // 删除节点
+    BTree s;
+
+    if (q != NULL && p->lchild == NULL && p->rchild == NULL)  // 左右孩子都不存在(叶子节点)
+    {
+        // 解除父母节点指向
+        if (q->lchild == p) 
+            q->lchild = NULL;
+        else 
+            q->rchild = NULL;
+        free(p); 
+        return 1;
+    } 
+    else if (p->lchild == NULL) // 左孩子不存在
+        s = p->rchild; 
+    else if (p->rchild == NULL) // 右孩子不存在
+        s = p->lchild; 
+    else // 左右孩子都存在
+    {  
+        BTree tq = p;
+
+        // 查找左子树最大节点
+        s = p->lchild; 
+        while (s->rchild)
+        {
+            tq = s;
+            s = s->rchild;
+        }
+        p->data = s->data;
+                
+        if (tq == p)  // 左子树右孩子最大
+            tq->lchild = s->lchild;
+        else 
+            tq->rchild = s->lchild;
+        
+        free(s);
+        return 1;
+    }
+
+    // 根节点
+    if (q == NULL)
+        T = s;
+    // 普通节点
+    else if (q->lchild == p)
+        q->lchild = s;
+    else 
+        q->rchild = s;
+
+    free(p);
+    return 1;
 }
