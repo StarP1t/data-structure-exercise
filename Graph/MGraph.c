@@ -154,13 +154,14 @@ void MST_Prim_MGraph(const MGraph* G, const VexType start)
 }
 
 /*
-函数名称：find_shortest_path_DIJ_MG
+函数名称：find_shortest_path_all_DIJ_MG
 输入：const MGraph* G, const VexType start, int** pathM, int* shortest
 说明：Dijkstra算法寻找数组表图给定点到各点的最短路径
 */
-void find_shortest_path_DIJ_MG(const MGraph* G, const VexType start, int** pathM, int* shortest)
+void find_shortest_path_all_DIJ_MG(const MGraph* G, const VexType start, int** pathM, int* shortest)
 {
     // #define INFINITY 2147483647
+    int need_path = (pathM != NULL);
 
     int src = locate_vex_MG(G, start);
     if (src == -1)
@@ -186,18 +187,108 @@ void find_shortest_path_DIJ_MG(const MGraph* G, const VexType start, int** pathM
         else 
             shortest[v] = G->arcs[src][v];
 
-        for (int w = 0; w < G->vexnum; w++)
-            pathM[v][w] = 0;
-        
-        if (shortest[v] < INFINITY)
+        if (need_path)
         {
-            pathM[v][src] = 1;
-            pathM[v][v] = 1;
+            for (int w = 0; w < G->vexnum; w++)
+                pathM[v][w] = 0;
+            
+            if (shortest[v] < INFINITY)
+            {
+                pathM[v][src] = 1;
+                pathM[v][v] = 1;
+            }
         }
     }
     shortest[src] = 0;
     final[src] = 1;
-    pathM[src][src] = 1;
+    if (need_path)
+        pathM[src][src] = 1;
+
+    for (int i = 1; i < G->vexnum; i++) // 遍历剩余n-1个顶点
+    {
+        int min = INFINITY, minvex = -1;
+
+        for (int j = 0; j < G->vexnum; j++)
+            if (!final[j] && shortest[j] < min)
+            {
+                minvex = j;
+                min = shortest[j];
+            }
+        if (minvex == -1)
+            break;
+        final[minvex] = 1;
+
+        for (int k = 0; k < G->vexnum; k++)
+            if (G->arcs[minvex][k] == 0)
+                continue;
+            else if (!final[k] && (min + G->arcs[minvex][k] < shortest[k]))
+            {
+                shortest[k] = min + G->arcs[minvex][k];
+
+                if (need_path)
+                {
+                    for (int j = 0; j < G->vexnum; j++)
+                        pathM[k][j] = pathM[minvex][j];
+                        
+                    pathM[k][k] = 1;
+                }
+            }
+    }
+
+    free(final);
+}
+
+/*
+函数名称：find_shortest_path_DIJ_MG
+输入：const MGraph* G, const VexType start, const VexType end, int* path, int* len
+输出：int (status) 0/-1
+说明：Dijkstra算法寻找数组表图起点到终点的最短路径
+*/
+int find_shortest_path_DIJ_MG(const MGraph* G, const VexType start, const VexType end, int* path, int* len)
+{
+    // #define INFINITY 2147483647
+
+    int src = locate_vex_MG(G, start);
+    if (src == -1)
+    {
+        printf("错误起点！\n");
+        return -1;
+    }
+
+    int dst = locate_vex_MG(G, end);
+    if (dst == -1)
+    {
+        printf("错误终点！\n");
+        return -1;
+    }
+    
+    int* final = (int*)calloc(G->vexnum, sizeof(int));
+    if (final == NULL)
+    {
+        printf("内存分配失败！\n");
+        return -1;
+    }
+
+    int* shortest = (int*)calloc(G->vexnum, sizeof(int));
+    if (shortest == NULL)
+    {
+        free(final);
+        return -1;
+    }
+
+    // 初始化
+    for (int v = 0; v < G->vexnum; v++)
+    {
+        final[v] = 0;
+
+        if (G->arcs[src][v] == 0 && v != src)
+            shortest[v] = INFINITY;
+        else 
+            shortest[v] = G->arcs[src][v];
+    }
+    shortest[src] = 0;
+    final[src] = 1;
+    path[src] = 1;
 
     for (int i = 1; i < G->vexnum; i++) // 遍历剩余n-1个顶点
     {
@@ -210,20 +301,21 @@ void find_shortest_path_DIJ_MG(const MGraph* G, const VexType start, int** pathM
                 min = shortest[j];
             }
         final[minvex] = 1;
+        path[minvex] = 1;
+
+        if (minvex == dst) // 找到目标点最短路径
+        {
+            *len = shortest[dst];
+
+            free(final);
+            free(shortest);
+            return 0;
+        }
 
         for (int k = 0; k < G->vexnum; k++)
             if (!final[k] && (min + G->arcs[minvex][k] < shortest[k]))
-            {
                 shortest[k] = min + G->arcs[minvex][k];
-
-                for (int j = 0; j < G->vexnum; j++)
-                    pathM[k][j] = pathM[minvex][j];
-                    
-                pathM[k][k] = 1;
-            }
     }
-
-    free(final);
 }
 
 /*
