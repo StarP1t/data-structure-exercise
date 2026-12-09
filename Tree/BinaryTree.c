@@ -112,16 +112,16 @@ typedef struct TreeNode
     ElemType data;
     TreeNode* lchild;
     TreeNode* rchild;
-} TreeNode, *BTree;
+} TreeNode, *BiTree;
 
 /*
 函数名称: init_tree
-输出: BTree t
+输出: BiTree t
 说明: 动态分配一个新二叉树的根节点并返回
 */
-BTree init_tree()
+BiTree init_tree()
 {
-    BTree t = (BTree)malloc(sizeof(TreeNode));
+    BiTree t = (BiTree)malloc(sizeof(TreeNode));
     t->data = NULL;
     t->lchild = NULL;
     t->rchild = NULL;
@@ -131,10 +131,10 @@ BTree init_tree()
 
 /*
 函数名称: free_tree
-输入: BTree t
+输入: BiTree t
 说明: 按后序遍历的顺序释放二叉树
 */
-void free_tree(BTree t)
+void free_tree(BiTree t)
 {
     if (t == NULL)
         return;
@@ -146,10 +146,10 @@ void free_tree(BTree t)
 
 /*
 函数名称: trav_pre_iter_tree
-输入: BTree t
+输入: BiTree t
 说明: 前序遍历二叉树 
 */
-void trav_pre_iter_tree(BTree t)
+void trav_pre_iter_tree(BiTree t)
 {
     if (t == NULL)
         return;
@@ -161,10 +161,10 @@ void trav_pre_iter_tree(BTree t)
 
 /*
 函数名称: trav_mid_iter_tree
-输入: BTree t
+输入: BiTree t
 说明: 中序遍历二叉树 
 */
-void trav_mid_iter_tree(BTree t)
+void trav_mid_iter_tree(BiTree t)
 {
     if (t == NULL)
         return;
@@ -176,10 +176,10 @@ void trav_mid_iter_tree(BTree t)
 
 /*
 函数名称: trav_post_iter_tree
-输入: BTree t
+输入: BiTree t
 说明: 后序遍历二叉树 
 */
-void trav_post_iter_tree(BTree t)
+void trav_post_iter_tree(BiTree t)
 {
     if (t == NULL)
         return;
@@ -191,13 +191,13 @@ void trav_post_iter_tree(BTree t)
 
 /*
 函数名称: trav_pre_stack_tree_1
-输入: BTree t
+输入: BiTree t
 说明: 非递归栈前序遍历二叉树
 */
-void trav_pre_stack_tree_1(BTree t)
+void trav_pre_stack_tree_1(BiTree t)
 {
     Stack* s = init_stack();
-    BTree p = t;
+    BiTree p = t;
 
     push(s, NULL);
     while (p)
@@ -216,14 +216,14 @@ void trav_pre_stack_tree_1(BTree t)
 
 /*
 函数名称: trav_pre_stack_tree_2
-输入: BTree t
+输入: BiTree t
 说明: 非递归数组栈前序遍历二叉树
 */
-void trav_pre_stack_tree_2(BTree t)
+void trav_pre_stack_tree_2(BiTree t)
 {
-    BTree stack[MAX_SIZE];
+    BiTree stack[MAX_SIZE];
     int top = 0;
-    BTree p;
+    BiTree p;
 
     do
     {
@@ -244,13 +244,13 @@ void trav_pre_stack_tree_2(BTree t)
 
 /*
 函数名称: trav_mid_stack_tree_1
-输入: BTree t
+输入: BiTree t
 说明: 非递归栈中序遍历二叉树
 */
-void trav_mid_stack_tree_1(BTree t)
+void trav_mid_stack_tree_1(BiTree t)
 {
     Stack* s = init_stack();
-    BTree p = t;
+    BiTree p = t;
 
     do
     {
@@ -273,13 +273,13 @@ void trav_mid_stack_tree_1(BTree t)
 
 /*
 函数名称: trav_mid_stack_tree_2
-输入: BTree t
+输入: BiTree t
 说明: 非递归栈中序遍历二叉树
 */
-void trav_mid_stack_tree_2(BTree t)
+void trav_mid_stack_tree_2(BiTree t)
 {
     Stack* s = init_stack();
-    BTree p = t;
+    BiTree p = t;
 
     while (p || !is_empty_stack(s))
         if (p)
@@ -299,13 +299,13 @@ void trav_mid_stack_tree_2(BTree t)
 
 /*
 函数名称: trav_post_stack_tree_1
-输入: BTree t
+输入: BiTree t
 说明: 非递归栈后序遍历二叉树
 */
-void trav_post_stack_tree_1(BTree t)
+void trav_post_stack_tree_1(BiTree t)
 {
     Stack* s = init_stack();
-    BTree p = t, l = NULL;
+    BiTree p = t, l = NULL;
 
     while (!is_empty_stack(s))
         if (p && p != l)
@@ -331,11 +331,11 @@ void trav_post_stack_tree_1(BTree t)
 
 /*
 函数名称: create_prev_iter_tree
-输入: BTree* root
+输入: BiTree* root
 输出: int (status) 0
 说明: 前序递归创建二叉树，输入空格为空结点
 */
-int create_prev_iter_tree(BTree* root)
+int create_prev_iter_tree(BiTree* root)
 {
     char ch;
     scanf("%c", &ch);
@@ -354,11 +354,11 @@ int create_prev_iter_tree(BTree* root)
 
 /*
 函数名称: dep_tree
-输入: BTree t
+输入: BiTree t
 输出: int depth
 说明: 递归计算树深度
 */
-int depth_tree(BTree t)
+int depth_tree(BiTree t)
 {
     int depl, depr;
 
@@ -375,11 +375,11 @@ int depth_tree(BTree t)
 
 /*
 函数名称: size_tree
-输入: BTree t
+输入: BiTree t
 输出: int size
 说明: 递归计算树总结点数
 */
-int size_tree(BTree t)
+int size_tree(BiTree t)
 {
     if (t)
         return 1 + size_tree(t->lchild) + size_tree(t->rchild);
@@ -393,10 +393,10 @@ int size_tree(BTree t)
 
 /*
 函数名称: insert_node_BST
-输入: BTree T, BTree S
+输入: BiTree T, BiTree S
 说明: 排序二叉树中插入节点
 */
-void insert_node_BST(BTree T, BTree S)
+void insert_node_BST(BiTree T, BiTree S)
 {
     if (S == NULL)
         return;
@@ -405,7 +405,7 @@ void insert_node_BST(BTree T, BTree S)
         T = S;
     else
     {
-        BTree p = T, q = NULL;
+        BiTree p = T, q = NULL;
         while (p)
         {
             q = p;
@@ -424,10 +424,10 @@ void insert_node_BST(BTree T, BTree S)
 
 /*
 函数名称: create_BST
-输入: BTree root
+输入: BiTree root
 说明: 按照输入(int)构建排序二叉树，输入0结束
 */
-void create_BST(BTree root)
+void create_BST(BiTree root)
 {
     if (root != NULL)
     {
@@ -438,7 +438,7 @@ void create_BST(BTree root)
     int data;
     while (scanf("%d", &data), data != 0)
     {
-        BTree S = init_tree();
+        BiTree S = init_tree();
         S->data = data;
         insert_node_BST(root, S);
     }
@@ -446,13 +446,13 @@ void create_BST(BTree root)
 
 /*
 函数名称: search_BST
-输入: BTree T, ElemType key, int is_insert
+输入: BiTree T, ElemType key, int is_insert
 输出: int (status) 0/1
 说明: 查找对应值，可选未找到则插入
 */
-int search_BST(BTree T, ElemType key, int is_insert)
+int search_BST(BiTree T, ElemType key, int is_insert)
 {
-    BTree p = T, q = NULL;
+    BiTree p = T, q = NULL;
 
     while (p)
     {
@@ -468,7 +468,7 @@ int search_BST(BTree T, ElemType key, int is_insert)
 
     if (is_insert)
     {
-        BTree S = init_tree();
+        BiTree S = init_tree();
         S->data = key;
         
         if (q->data > key)
@@ -482,17 +482,17 @@ int search_BST(BTree T, ElemType key, int is_insert)
 
 /*
 函数名称: delete_node_BST
-输入: BTree T, ElemType key
+输入: BiTree T, ElemType key
 输出: int (status) 0/1
 说明: 删除对应值节点
 */
-int delete_node_BST(BTree T, ElemType key)
+int delete_node_BST(BiTree T, ElemType key)
 {
     if (T == NULL)
         return 0;
     
     // 查找节点
-    BTree p = T, q = NULL;
+    BiTree p = T, q = NULL;
     int founded = 0;
 
     while (p)
@@ -514,7 +514,7 @@ int delete_node_BST(BTree T, ElemType key)
         return 0;
 
     // 删除节点
-    BTree s;
+    BiTree s;
 
     if (q != NULL && p->lchild == NULL && p->rchild == NULL)  // 左右孩子都不存在(叶子节点)
     {
@@ -532,7 +532,7 @@ int delete_node_BST(BTree T, ElemType key)
         s = p->lchild; 
     else // 左右孩子都存在
     {  
-        BTree tq = p;
+        BiTree tq = p;
 
         // 查找左子树最大节点
         s = p->lchild; 

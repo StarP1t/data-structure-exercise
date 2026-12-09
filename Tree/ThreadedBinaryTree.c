@@ -12,16 +12,16 @@ typedef struct ThreadedTreeNode
     ThrTag RTag;
     ThreadedTreeNode *lchild;
     ThreadedTreeNode *rchild;
-} ThreadedTreeNode, *TBTree;
+} ThreadedTreeNode, *TBiTree;
 
 /*
 函数名称：init_TTree
-输出：TBTree T
+输出：TBiTree T
 说明：动态初始化新线索二叉树节点并返回，不初始化Tag
 */
-TBTree init_TTree()
+TBiTree init_TTree()
 {
-    TBTree T = (TBTree)malloc(sizeof(ThreadedTreeNode));
+    TBiTree T = (TBiTree)malloc(sizeof(ThreadedTreeNode));
     T->data = NULL;
     T->lchild = NULL;
     T->rchild = NULL;
@@ -31,12 +31,12 @@ TBTree init_TTree()
 
 /*
 函数名称：trav_mid_TTree_1
-输入：TBTree T
+输入：TBiTree T
 说明：中序遍历线索二叉树
 */
-void trav_mid_TTree_1(TBTree T)
+void trav_mid_TTree_1(TBiTree T)
 {
-    TBTree p = T;
+    TBiTree p = T;
     
     while (p->LTag == Link) // 找首节点
         p = p->lchild;
@@ -58,12 +58,12 @@ void trav_mid_TTree_1(TBTree T)
 
 /*
 函数名称：trav_mid_TTree_2
-输入：TBTree T
+输入：TBiTree T
 说明：中序遍历线索二叉树
 */
-void trav_mid_TTree_2(TBTree T)
+void trav_mid_TTree_2(TBiTree T)
 {
-    TBTree p = T;
+    TBiTree p = T;
     while (p)
     {
         while (p->LTag == Link)
@@ -80,12 +80,12 @@ void trav_mid_TTree_2(TBTree T)
 
 /*
 函数名称：trav_pre_TTree
-输入：TBTree T
+输入：TBiTree T
 说明：先序遍历线索二叉树
 */
-void trav_pre_TTree(TBTree T)
+void trav_pre_TTree(TBiTree T)
 {
-    TBTree p = T;
+    TBiTree p = T;
     printf("%c ", p->data);
     while (p->rchild)
     {
@@ -99,15 +99,15 @@ void trav_pre_TTree(TBTree T)
 
 /*
 函数名称：trav_post_stack_TTree
-输入：TBTree T
+输入：TBiTree T
 说明：后序遍历线索二叉树（前序+栈逆序）
 */
-void trav_post_stack_TTree(TBTree T)
+void trav_post_stack_TTree(TBiTree T)
 {
     ElemType Stack[MAX_SIZE];
     int top = 0;
     
-    TBTree p = T;
+    TBiTree p = T;
     Stack[top++] = p->data;
     while (p->rchild)
     {
@@ -124,10 +124,10 @@ void trav_post_stack_TTree(TBTree T)
 
 /*
 函数名称：thrd_mid_TTree
-输入：TBTree N, TBTree* pre
+输入：TBiTree N, TBiTree* pre
 说明：中序线索化二叉树
 */
-void thrd_mid_TTree_1(TBTree N, TBTree* pre)
+void thrd_mid_TTree_1(TBiTree N, TBiTree* pre)
 {
     if (N)
     {
@@ -152,10 +152,10 @@ void thrd_mid_TTree_1(TBTree N, TBTree* pre)
 
 /*
 函数名称：thrd_mid_TTree_2
-输入：TBTree N, TBTree* pre
+输入：TBiTree N, TBiTree* pre
 说明：中序线索化二叉树
 */
-void thrd_mid_TTree_2(TBTree N, TBTree* pre)
+void thrd_mid_TTree_2(TBiTree N, TBiTree* pre)
 {
     if (N)
     {
@@ -176,10 +176,10 @@ void thrd_mid_TTree_2(TBTree N, TBTree* pre)
 
 /*
 函数名称：thrd_pre_TTree
-输入：TBTree N, TBTree* pre
+输入：TBiTree N, TBiTree* pre
 说明：先序线索化二叉树
 */
-void thrd_pre_TTree(TBTree N, TBTree* pre)
+void thrd_pre_TTree(TBiTree N, TBiTree* pre)
 {
     if (N)
     {
@@ -202,10 +202,10 @@ void thrd_pre_TTree(TBTree N, TBTree* pre)
 
 /*
 函数名称：thrd_post_TTree
-输入：TBTree N, TBTree* pre
+输入：TBiTree N, TBiTree* pre
 说明：后序线索化二叉树
 */
-void thrd_post_TTree(TBTree N, TBTree* pre)
+void thrd_post_TTree(TBiTree N, TBiTree* pre)
 {
     if (N)
     {
@@ -227,11 +227,11 @@ void thrd_post_TTree(TBTree N, TBTree* pre)
 
 /*
 函数名称: create_prev_iter_TTree
-输入: TBTree* root
+输入: TBiTree* root
 输出: int (status) 0
 说明: 前序递归创建二叉树，输入空格为空结点
 */
-int create_prev_iter_TTree(TBTree* root)
+int create_prev_iter_TTree(TBiTree* root)
 {
     char ch;
     scanf("%c", &ch);
