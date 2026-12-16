@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-// 顺序表
+// 顺序键值表
 typedef int KeyType;
 typedef int ValType;
 typedef struct {
@@ -8,9 +8,13 @@ typedef struct {
     ValType val;
 } Elem; // 元素
 typedef struct {
-    Elem* elems;
+    Elem* elems; // 0号哨兵
     int len;
 } SSTable, *pSST; // 表头
+
+/****************************
+    查找
+****************************/
 
 /*
 函数名称：search_seq
@@ -88,4 +92,167 @@ int search_block_bin(pSST pT, IT iT, const KeyType key)
         ;
 
     return i % p;
+}
+
+/****************************
+    排序
+****************************/
+
+/*
+函数名称: insert_sort
+输入: pSST pT
+说明: 直接插入排序
+*/
+void insert_sort(pSST pT)
+{
+    if (pT->len < 2)
+        return;
+
+    for (int i = 2; i <= pT->len; i++)
+        if (pT->elems[i].key < pT->elems[i - 1].key)
+        {
+            pT->elems[0] = pT->elems[i]; // 哨兵
+
+            int j;
+            for (j = i - 1; pT->elems[0].key < pT->elems[j].key; j--)
+                pT->elems[j + 1] = pT->elems[j];
+            pT->elems[j + 1] = pT->elems[0];
+        }
+}
+
+/*
+函数名称: bin_insert_sort
+输入: pSST pT
+说明: 折半插入排序
+*/
+void bin_insert_sort(pSST pT)
+{
+    if (pT->len < 2)
+        return;
+
+    for (int i = 2; i <= pT->len; i++)
+    {
+        pT->elems[0] = pT->elems[i];
+        int l = 1, h = i - 1;
+
+        while (l <= h)
+        {
+            int m = (l + h) / 2;
+            if (pT->elems[0].key < pT->elems[m].key)
+                h = m - 1;
+            else
+                l = m + 1;
+        }
+
+        for (int j = i - 1; j >= h + 1; j--)
+            pT->elems[j + 1] = pT->elems[j];
+        pT->elems[h + 1] = pT->elems[0];
+    }
+}
+
+/*
+函数名称: shell_sort
+输入: pSST pT, const int delta[], const int t
+说明: 希尔排序，delta为gap集合，t为gap个数
+*/
+void shell_sort(pSST pT, const int delta[], const int t)
+{
+    for (int k = 0; k < t; k++)
+    {
+        int gap = delta[k];
+        if (gap >= pT->len)
+            return;
+        
+        for (int i = gap + 1; i <= pT->len; i++)
+            if (pT->elems[i].key < pT->elems[i - gap].key)
+            {
+                pT->elems[0] = pT->elems[i];
+
+                int j;
+                for (j = i - gap; j > 0 && pT->elems[0].key < pT->elems[j].key; j -= gap)
+                    pT->elems[j + gap] = pT->elems[j];
+                pT->elems[j + gap] = pT->elems[0];
+            }
+    }
+}
+
+/*
+函数名称: bubble_sort
+输入: pSST pT
+说明: 冒泡排序（1号起始）
+*/
+void bubble_sort(pSST pT)
+{
+    if (pT->len < 2)
+        return;
+
+    for (int i = 1; i < pT->len; i++)
+    {
+        int swapped = 0;
+        for (int j = 1; j < pT->len - i + 1; j++)
+        {
+            if (pT->elems[j + 1].key < pT->elems[j].key)
+            {
+                Elem tmp = pT->elems[j + 1];
+                pT->elems[j + 1] = pT->elems[j];
+                pT->elems[j] = tmp;
+
+                swapped = 1;
+            }
+        }
+
+        if (!swapped)
+            break;
+    }
+}
+
+/*
+函数名称: quick_sort_partition
+输入: pSST pT, int l, int h
+输出: int pivotloc
+说明: 单次快速排序
+*/
+int quick_sort_partition(pSST pT, int l, int h)
+{
+    pT->elems[0] = pT->elems[l];
+    int pivotkey = pT->elems[l].key;
+
+    while (l < h)
+    {
+        while (l < h && pT->elems[h].key >= pivotkey)
+            h--;
+        pT->elems[l] = pT->elems[h];
+
+        while (l < h && pT->elems[l].key <= pivotkey)
+            l++;
+        pT->elems[h] = pT->elems[l];
+    }
+    pT->elems[l] = pT->elems[0];
+
+    return l;
+}
+
+/*
+函数名称: quick_sort_rec
+输入: pSST pT, int l, int h
+说明: 快速排序主体
+*/
+void quick_sort_rec(pSST pT, int l, int h)
+{
+    if (l < h)
+    {
+        int pivotloc = quick_sort_partition(pT, l, h);
+        quick_sort_rec(pT, l, pivotloc - 1);
+        quick_sort_rec(pT, pivotloc + 1, h);
+    }
+}
+
+/*
+函数名称: quick_sort
+输入: pSST pT
+说明: 快速排序调用
+*/
+void quick_sort(pSST pT)
+{
+    quick_sort_rec(pT, 1, pT->len);
 }
