@@ -256,3 +256,67 @@ void quick_sort(pSST pT)
 {
     quick_sort_rec(pT, 1, pT->len);
 }
+
+/*
+函数名称: select_sort
+输入: pSST pT
+说明: 简单选择排序
+*/
+void select_sort(pSST pT)
+{
+    for (int i = 0; i < pT->len; i++)
+    {
+        int k = i;
+        for (int j = i + 1; j < pT->len; j++)
+            if (pT->elems[k].key > pT->elems[j].key)
+                k = j;
+        
+        if (i != k)
+        {
+            Elem tmp = pT->elems[i];
+            pT->elems[i] = pT->elems[k];
+            pT->elems[k] = tmp;
+        }
+    }
+}
+
+/*
+函数名称: heap_adj
+输入: pSST pH, int s, const int m
+说明: 堆调整算法(大顶)
+*/
+void heap_adj(pSST pH, int s, const int m)
+{
+    Elem rc = pH->elems[s];
+    for (int i = 2 * s; i <= m; i *= 2)
+    {
+        if (i < m && pH->elems[i].key < pH->elems[i + 1].key)
+            i++;
+        if (rc.key <= pH->elems[i].key)
+            break;
+        pH->elems[s] = pH->elems[i];
+        s = i;
+    }
+
+    pH->elems[s] = rc;
+}
+
+/*
+函数名称: heap_sort
+输入: pSST pT
+说明: 堆排序
+*/
+void heap_sort(pSST pT)
+{
+    for (int i = pT->len/2; i > 0; i--)
+        heap_adj(pT, i, pT->len);
+    
+    for (int i = pT->len; i > 1; i--)
+    {
+        Elem tmp = pT->elems[1];
+        pT->elems[1] = pT->elems[i];
+        pT->elems[i] = tmp;
+
+        heap_adj(pT, 1, i - 1);
+    }   
+}
