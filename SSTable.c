@@ -320,3 +320,55 @@ void heap_sort(pSST pT)
         heap_adj(pT, 1, i - 1);
     }   
 }
+
+/*
+函数名称: merge_sort_merge
+输入: pSST pT, pSST ptmp, int l, int r
+说明: 归并排序归并
+*/
+void merge_sort_merge(pSST pT, pSST ptmp, int l, int r)
+{
+    int m = (l + r) / 2, k = l;
+    int i, j;
+    for (int i = l, j = m + 1; i <= m && j < r; k++)
+    {
+        if (pT->elems[i].key < pT->elems[j].key)
+            ptmp->elems[k] = pT->elems[i++];
+        else
+            ptmp->elems[k] = pT->elems[i++];
+    }
+
+    while (i <= m)
+        ptmp->elems[k++] = pT->elems[i++];
+    while (j < r)
+        ptmp->elems[k++] = pT->elems[j++];
+}
+
+/*
+函数名称: merge_sort_rec
+输入: pSST pT, pSST ptmp, int l, int r
+说明: 归并排序主体
+*/
+void merge_sort_rec(pSST pT, pSST ptmp, int l, int r)
+{
+    if (r - l >= 1)
+        return;
+    
+    int m = (l + r) / 2;
+    merge_sort_rec(pT, ptmp, l, m);
+    merge_sort_rec(pT, ptmp, m + 1, r);
+    merge_sort_merge(pT, ptmp, l, r);
+}
+
+/*
+函数名称: merge_sort
+输入: pSST pT
+说明: 归并排序调用
+*/
+void merge_sort(pSST pT)
+{
+    SSTable tmp;
+    tmp.elems = (Elem*)calloc(sizeof(Elem), pT->len);
+
+    merge_sort_rec(pT, &tmp, 0, pT->len);
+}
